@@ -15,21 +15,9 @@ return function(mod)
   -- This reveals only the current page; Message.advance() still controls page
   -- changes, and choice prompts remain interactive.
   if type(Message.show) == "function" and type(Message.skipReveal) == "function" then
-    local originalShow = Message.show
-    Message.show = function(...)
-      local result = originalShow(...)
-      -- Reveal every glyph immediately, but do not mark the printer as
-      -- waiting yet. waitmessage uses isWaiting() to decide when scripts
-      -- may continue; skipReveal() sets that flag immediately and can make
-      -- NPC scripts overwrite earlier dialogue lines.
-      if Message.open and not Message.isRsFieldAutoScroll() then
-        Message._revealed = Message._total
-        Message._delay = 0
-        Message._waiting = false
-      end
-      return result
-    end
-
+    -- Do not reveal inside Message.show: the script starts on the same frame as
+    -- the A press, and a page already waiting would be turned by that press.
+    -- The first tick reveals the page; the next one marks it as waiting.
     local originalMessageTick = Message.tick
     Message.tick = function(...)
       local result = originalMessageTick(...)
