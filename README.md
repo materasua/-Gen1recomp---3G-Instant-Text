@@ -1,30 +1,36 @@
 # 3G Instant Text
 
-Mod en cours de développement pour afficher immédiatement les textes de dialogue de la troisième génération.
+Prototype de mod Gen1Recomp qui révèle immédiatement les textes de dialogue.
 
-## Périmètre
+## Compatibilité visée
 
-1. **Pokémon Rubis et Saphir** : première cible.
-2. **Pokémon Émeraude** : compatibilité à étudier après validation sur Rubis/Saphir.
+1. **Pokémon Rubis et Saphir** : prototype actuel sur la branche `Experimental`.
+2. **Pokémon Émeraude** : à étudier après les essais sur Rubis et Saphir.
+3. Rouge Feu et Vert Feuille ne sont pas inclus dans le périmètre actuel.
 
-Rouge Feu et Vert Feuille ne font pas partie du premier périmètre.
+## Comment fonctionne le prototype
 
-## État de l'étude
+Le moteur utilise deux chemins de texte différents pour Rubis et Saphir :
 
-Le moteur Gen1Recomp sépare au moins deux chemins d'affichage :
+- Le gestionnaire commun `src/ui/game3/message.lua` expose `Message.skipReveal()`. Le prototype l'utilise pour révéler les pages du dialogue standard.
+- Le texte natif à défilement automatique passe par `src/ui/game3/rs/field_auto_scroll_message.lua`. Le prototype intercepte son cycle d'impression et supprime uniquement les délais entre caractères.
 
-- Le gestionnaire commun `src/ui/game3/message.lua` possède `Message.skipReveal()`, qui termine immédiatement la révélation de la page courante.
-- Rubis/Saphir possèdent un chemin natif distinct pour les fenêtres de texte à défilement automatique : `src/ui/game3/rs/field_auto_scroll_message.lua`. Ce chemin utilise son propre état d'impression et sa propre fonction `tick()`. Il n'est pas affecté par `Message.skipReveal()`.
+Les commandes de pause et d'attente du texte sont conservées. Les changements de page et les choix restent gérés par le moteur.
 
-Le code des scripts contient également un traitement de l'opcode `messageinstant` dans `src/core/game3/scripting/ops_rse.lua`, qui appelle `Message.skipReveal()`. L'opcode `messageautoscroll` est traité séparément dans `ops_a.lua`; le code actuel applique explicitement le mode auto-scroll à Émeraude.
+## Limite technique
 
-## Stratégie
+Il n'existe pas actuellement de hook public spécifique au cycle d'impression du texte Rubis/Saphir. Le prototype utilise donc la permission `engine_internals` et enveloppe des fonctions internes du moteur.
 
-- Identifier un point d'extension public et stable de l'API des mods qui permet d'agir sur le cycle d'impression des textes.
-- Traiter le chemin Rubis/Saphir sans contourner les commandes de contrôle du texte ni les callbacks de fin.
-- Préserver les pauses explicites, les attentes de validation, les changements de page et les dialogues à choix.
-- Tester ensuite le chemin commun d'Émeraude.
+Cela permet d'explorer la solution sans modifier le dépôt principal, mais ce n'est pas une intégration stable de l'API publique. Une évolution du moteur pourrait nécessiter une adaptation du mod.
 
-## Important
+## État
 
-Ce dépôt contient pour l'instant le dossier de recherche et le plan de travail, pas encore un mod fonctionnel. Aucun hook public adapté n'a été confirmé à ce stade. Le code du mod ne sera ajouté qu'après identification de ce point d'extension, afin d'éviter de publier un mod qui se charge mais n'a aucun effet.
+- [x] Analyse des deux chemins d'impression.
+- [x] Premier prototype Lua ajouté.
+- [ ] Validation du chargement du manifeste dans Gen1Recomp.
+- [ ] Essais en jeu sur Rubis.
+- [ ] Essais en jeu sur Saphir.
+- [ ] Vérification des pauses, des pages multiples et des dialogues à choix.
+- [ ] Étude de la compatibilité Émeraude.
+
+**Le prototype n'a pas encore été testé en jeu.** Ne pas le considérer comme une version stable.
