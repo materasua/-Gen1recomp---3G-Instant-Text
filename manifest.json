@@ -1,0 +1,11 @@
+{
+  "id": "gen3_instant_text",
+  "name": "3G Instant Text",
+  "version": "0.1.0",
+  "api": 3,
+  "games": ["ruby", "sapphire"],
+  "entry": "main.lua",
+  "profile": "content",
+  "permissions": ["engine_internals"],
+  "description": "Reveals Ruby and Sapphire dialogue instantly while preserving page changes and explicit printer waits."
+}
