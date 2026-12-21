@@ -18,7 +18,15 @@ return function(mod)
     local originalShow = Message.show
     Message.show = function(...)
       local result = originalShow(...)
-      Message.skipReveal()
+      -- Reveal every glyph immediately, but do not mark the printer as
+      -- waiting yet. waitmessage uses isWaiting() to decide when scripts
+      -- may continue; skipReveal() sets that flag immediately and can make
+      -- NPC scripts overwrite earlier dialogue lines.
+      if Message.open and not Message.isRsFieldAutoScroll() then
+        Message._revealed = Message._total
+        Message._delay = 0
+        Message._waiting = false
+      end
       return result
     end
 
@@ -29,8 +37,12 @@ return function(mod)
       -- that page on its first update too. The RS native printer is handled
       -- separately below and must retain its explicit waits.
       if Message.open and not Message.isRsFieldAutoScroll()
-          and not Message.isWaiting() then
-        Message.skipReveal()
+          and not Message._waiting then
+        -- Let the engine's next normal tick transition to the waiting state.
+        -- This keeps waitmessage synchronized while still revealing text
+        -- without a typewriter effect.
+        Message._revealed = Message._total
+        Message._delay = 0
       end
       return result
     end
