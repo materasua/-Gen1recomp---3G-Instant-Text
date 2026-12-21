@@ -93,7 +93,10 @@ return function(mod)
       steps = steps + 1
     end
 
-    if state.mode ~= printer.AUTO_SCROLL then
+    -- Finishing a message can invoke onPrinted(), which may synchronously
+    -- open the next message and replace activeState. Never clear that new state
+    -- while cleaning up the message that just finished.
+    if activeState == state and state.mode ~= printer.AUTO_SCROLL then
       activeState = nil
     end
   end
